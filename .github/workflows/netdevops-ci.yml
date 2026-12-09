@@ -1,0 +1,38 @@
+name: NetDevOps CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-fabric:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt Git
+        uses: actions/checkout@v4
+
+      - name: Installer Containerlab
+        run: sudo bash -c "$(curl -sL https://get.containerlab.dev)"
+
+      - name: Installer Ansible et Pytest
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Déployer le jumeau numérique Leaf-Spine (Containerlab)
+        run: sudo containerlab deploy -t topology.clab.yml
+
+      - name: Provisionner le routage eBGP (Ansible + Jinja2)
+        run: ansible-playbook playbooks/deploy_bgp.yml
+
+      - name: Attendre la convergence des sessions eBGP
+        run: sleep 8
+
+      - name: Exécuter les tests réseau automatisés (Pytest)
+        run: pytest -v
+
+      - name: Nettoyer le laboratoire éphémère
+        if: always()
+        run: sudo containerlab destroy -t topology.clab.yml --cleanup
