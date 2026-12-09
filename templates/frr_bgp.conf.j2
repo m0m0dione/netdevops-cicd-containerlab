@@ -1,0 +1,26 @@
+frr defaults traditional
+hostname {{ hostname }}
+service integrated-vtysh-config
+!
+interface lo
+ ip address {{ loopback_ip }}
+!
+{% for iface in interfaces %}
+interface {{ iface.name }}
+ ip address {{ iface.ip }}
+!
+{% endfor %}
+router bgp {{ asn }}
+ bgp router-id {{ router_id }}
+ no bgp ebgp-requires-policy
+ timers bgp 3 9
+{% for iface in interfaces %}
+ neighbor {{ iface.peer_ip }} remote-as {{ iface.remote_asn }}
+{% endfor %}
+ !
+ address-family ipv4 unicast
+  network {{ loopback_ip }}
+ exit-address-family
+!
+line vty
+!

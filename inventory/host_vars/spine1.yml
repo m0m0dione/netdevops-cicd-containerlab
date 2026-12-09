@@ -1,0 +1,13 @@
+hostname: spine1
+asn: 65000
+router_id: 10.255.0.1
+loopback_ip: 10.255.0.1/32
+interfaces:
+  - name: eth1
+    ip: 10.0.11.0/31
+    peer_ip: 10.0.11.1
+    remote_asn: 65001
+  - name: eth2
+    ip: 10.0.12.0/31
+    peer_ip: 10.0.12.1
+    remote_asn: 65002

@@ -1,0 +1,13 @@
+hostname: leaf2
+asn: 65002
+router_id: 10.255.1.2
+loopback_ip: 10.255.1.2/32
+interfaces:
+  - name: eth1
+    ip: 10.0.12.1/31
+    peer_ip: 10.0.12.0
+    remote_asn: 65000
+  - name: eth2
+    ip: 10.0.22.1/31
+    peer_ip: 10.0.22.0
+    remote_asn: 65000

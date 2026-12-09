@@ -1,0 +1,27 @@
+---
+- name: Deploiement eBGP sur la topologie Datacenter Leaf-Spine
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Initialiser /etc/frr/vtysh.conf
+      ansible.builtin.copy:
+        content: "service integrated-vtysh-config\n"
+        dest: /etc/frr/vtysh.conf
+        owner: frr
+        group: frr
+        mode: "0640"
+
+    - name: Deployer la configuration FRRouting eBGP depuis Jinja2
+      ansible.builtin.template:
+        src: ../templates/frr_bgp.conf.j2
+        dest: /etc/frr/frr.conf
+        owner: frr
+        group: frr
+        mode: "0640"
+      notify: Recharger FRRouting
+
+  handlers:
+    - name: Recharger FRRouting
+      ansible.builtin.command: /usr/lib/frr/frr-reload.py --reload /etc/frr/frr.conf
+      changed_when: true
